@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_vendor_contact_report",
+  "source_file": "SAS Reporting/Vendor Contact Report.sas",
+  "source_blob_sha": "38d68e1551500b895639ea8ad98743788a4886f0",
+  "source_commit": "a571b5a0b65212c7ad68231e338205d56064cc8f",
+  "notes": "Vendor contact list with five left joins and name literals. Warehouse tables stubbed with mock rows; validvarname=any set in autoexec; script unchanged."
+}

@@ -1,0 +1,34 @@
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     1
+
+
+
+Contact ID    Company ID    Company Name    Relationship Manager ID    Relationship Manager    Name           First Name
+
+     3            200       Birch_Supply               12                   Sam_Okoye          Anika_Rao        Anika
+     1            100       Acme_Medical               11                   Dana_Reyes         Maria_Lopez      Maria
+     2            100       Acme_Medical               11                   Dana_Reyes         Tom_Hill         Tom
+
+             smart_     smart_
+             order_     label_                                                                 fax_    direct_
+Last Name    enabled    enabled    Position     Phone       Email Address          Sale Rep    line     line
+
+  Rao           N          N       Owner        555-0201    arao@birch.example      kwong
+  Lopez         Y          N       Sales_Mgr    555-0101    mlopez@acme.example     jsmith
+  Hill          Y          N       Buyer        555-0102    thill@acme.example      jsmith
+
+
+           cell_    alt_     alt_             emergency_      NexT_AM_       NexT_day_      second_day_       ground_
+website    phone    phone    fax     pager      phone       transmission    transmission    transmission    transmission
+
+                                                               PORTAL                                          EMAIL
+                                                               EMAIL           EMAIL            FAX
+                                                               EMAIL           EMAIL            FAX
+
+
+   other_
+transmission
+
+
+
+
+

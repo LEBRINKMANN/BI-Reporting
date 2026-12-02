@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_product_targeting",
+  "source_file": "SAS Reporting/Product Targeting.sas",
+  "source_blob_sha": "3dd961ced9c6d2442685f83a99ff708d79d33029",
+  "source_commit": "a571b5a0b65212c7ad68231e338205d56064cc8f",
+  "notes": "Four COUNT DISTINCT item summaries. Warehouse tables stubbed with mock rows; date range set in autoexec; script unchanged."
+}

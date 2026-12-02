@@ -1,0 +1,271 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* the script's date range comes from commented-out %let lines; set them here */
+4          %let date_min=08aug2021;
+5          %let date_max=02feb2022;
+6
+7          /* stand-in for the warehouse library the script reads (d_dw) */
+8          libname d_dw ".";
+NOTE: Library D_DW assigned path=..
+9
+10         data d_dw.returns_all;
+11           input line_item_id rga_number rga_type_id active $ created_timestamp :date9.;
+12           format created_timestamp date9.;
+13           datalines;
+20         ;
+21         run;
+NOTE: DATA D_DW.RETURNS_ALL
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set D_DW.RETURNS_ALL has 6 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+22
+23         data d_dw.line_item_details;
+24           input line_item_id pim_item_number :$12. vendor_id price_rule_id;
+25           datalines;
+30         ;
+31         run;
+NOTE: DATA D_DW.LINE_ITEM_DETAILS
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set D_DW.LINE_ITEM_DETAILS has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+32
+33         data d_dw.pim_items;
+34           length item_number $12 description $30;
+35           input item_number $ company_id description $;
+36           datalines;
+41         ;
+42         run;
+NOTE: DATA D_DW.PIM_ITEMS
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set D_DW.PIM_ITEMS has 4 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+43
+44         data d_dw.vendors;
+45           length company_name $20;
+46           input company_id company_name $;
+47           datalines;
+51         ;
+52         run;
+NOTE: DATA D_DW.VENDORS
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.VENDORS has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53
+54         data d_dw.raven_formulary_ostring_usage;
+55           length o_string $12;
+56           input document_id o_string $;
+57           datalines;
+62         ;
+63         run;
+NOTE: DATA D_DW.RAVEN_FORMULARY_OSTRING_USAGE
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set D_DW.RAVEN_FORMULARY_OSTRING_USAGE has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+64
+65         data d_dw.pim_item_prices;
+66           length oem_item_number $12;
+67           input oem_item_number $;
+68           datalines;
+73         ;
+74         run;
+NOTE: DATA D_DW.PIM_ITEM_PRICES
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set D_DW.PIM_ITEM_PRICES has 4 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+75
+76         data d_dw.apollo_add_to_list;
+77           length list_name $16;
+78           input ps_number list_name $;
+79           datalines;
+83         ;
+84         run;
+NOTE: DATA D_DW.APOLLO_ADD_TO_LIST
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.APOLLO_ADD_TO_LIST has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+85
+86         data d_dw.apollo_add_to_list_item;
+87           length pim_item_number $12;
+88           input pspn pim_item_number $;
+89           datalines;
+94         ;
+95         run;
+NOTE: DATA D_DW.APOLLO_ADD_TO_LIST_ITEM
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set D_DW.APOLLO_ADD_TO_LIST_ITEM has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96
+97         data d_dw.pricing_rules;
+98           input price_rule_id prod_seg_part_number;
+99           datalines;
+103        ;
+104        run;
+NOTE: DATA D_DW.PRICING_RULES
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.PRICING_RULES has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105
+106        *%let date_min = 08Aug2021;
+107        *%let date_max = 02Feb2022;
+108
+109        proc sql;
+110        create table Item_Returns as
+111        select	Items.Item_Number,
+112        		Vendors.Company_Id,
+113        		Vendors.Company_Name,
+114        		Items.Description,
+115        		Count(distinct(Returns.rga_number)) as Num_Of_Returns
+116        From 	D_DW.RETURNS_ALL Returns
+117        		join D_Dw.LINE_ITEM_DETAILS lid on lid.line_item_id = Returns.line_item_id
+118        		join D_DW.PIM_ITEMS as Items on lid.Pim_Item_Number = Items.Item_Number
+119        		join D_DW.Vendors on Vendors.COMPANY_ID = lid.VENDOR_ID
+120        where 	Returns.rga_type_id in(2,4)
+121        		and Returns.active = 'Y'
+122        		and Returns.Created_Timestamp between "&date_min"d and "&date_max"d
+123        Group By 1,2,3,4
+124
+125        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ITEM_RETURNS created, with 3 rows and 5 columns.
+NOTE: PROC SQL statement used.
+126
+127        proc sql;
+128        create table Formulary_Rules as
+129        Select  Items.Item_Number,
+130                Vendors.Company_Id,
+131                Vendors.Company_Name,
+132                Items.Description,
+133        		Count(distinct Formulary.Document_Id) as Num_Of_Rules_Involved
+134
+135        From    D_DW.RAVEN_FORMULARY_OSTRING_USAGE Formulary
+136                join D_DW.PIM_ITEM_PRICES as Prices on Formulary.O_STRING = Prices.OEM_ITEM_NUMBER
+137                join D_DW.PIM_ITEMS as Items on Prices.Oem_Item_Number = Items.Item_Number
+138                join D_DW.VENDORS Vendors on Vendors.Company_Id = Items.Company_Id
+139
+140        Group By 1,2,3,4
+141
+142        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.FORMULARY_RULES created, with 3 rows and 5 columns.
+NOTE: PROC SQL statement used.
+143
+144        proc sql;
+145        create table Customer_Lists as
+146        SELECT	Items.Item_Number,
+147                Vendors.Company_Id,
+148                Vendors.Company_Name,
+149                Items.Description,
+150        		Count(DISTINCT al.List_Name) as Num_of_Lists_Involved
+151        FROM 	D_DW.Apollo_Add_To_List as al
+152                join D_DW.Apollo_Add_To_List_Item as atli on atli.PSPN = al.PS_Number
+153                join D_DW.PIM_ITEMS as Items on atli.Pim_Item_Number = Items.Item_Number
+154                join D_DW.VENDORS Vendors on Vendors.Company_Id = Items.Company_Id
+155        Group By 1,2,3,4
+156        ;
+157        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.CUSTOMER_LISTS created, with 3 rows and 5 columns.
+NOTE: PROC SQL statement used.
+158
+159        proc sql;
+160
+161        CREATE TABLE Pricing_Rules AS
+162        SELECT	Items.Item_Number,
+163                Vendors.Company_Id,
+164                Vendors.Company_Name,
+165                Items.Description,
+166        		Count(DISTINCT pr.price_rule_Id) as Num_of_Lists_Involved
+167        FROM 	D_DW.PRICING_RULES as pr
+168                join D_DW.Line_Item_Details as lid on pr.price_rule_id = lid.price_rule_id
+169                join D_DW.PIM_ITEMS as Items on lid.Pim_Item_Number = Items.Item_Number
+170                join D_DW.VENDORS Vendors on Vendors.Company_Id = lid.Vendor_Id
+171        WHERE 	PROD_SEG_PART_NUMBER IS NOT NULL
+172        Group By 1,2,3,4
+173
+174        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.PRICING_RULES created, with 3 rows and 5 columns.
+NOTE: PROC SQL statement used.
+175
+176
+177        proc print data= Item_Returns noobs; run;
+NOTE: PROC PRINT data=WORK.ITEM_RETURNS
+
+NOTE: PROC PRINT completed: 3 observations printed, 5 variables
+
+NOTE: There were 3 observations read from the data set WORK.ITEM_RETURNS.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178
+179        proc print data= Formulary_Rules noobs; run;
+NOTE: PROC PRINT data=WORK.FORMULARY_RULES
+
+NOTE: PROC PRINT completed: 3 observations printed, 5 variables
+
+NOTE: There were 3 observations read from the data set WORK.FORMULARY_RULES.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+180
+181        proc print data= Customer_Lists noobs; run;
+NOTE: PROC PRINT data=WORK.CUSTOMER_LISTS
+
+NOTE: PROC PRINT completed: 3 observations printed, 5 variables
+
+NOTE: There were 3 observations read from the data set WORK.CUSTOMER_LISTS.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+182
+183        proc print data= Pricing_Rules noobs; run;
+NOTE: PROC PRINT data=WORK.PRICING_RULES
+
+NOTE: PROC PRINT completed: 3 observations printed, 5 variables
+
+NOTE: There were 3 observations read from the data set WORK.PRICING_RULES.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+184

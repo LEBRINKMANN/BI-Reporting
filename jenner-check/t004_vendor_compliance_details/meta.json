@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_vendor_compliance_details",
+  "source_file": "SAS Reporting/Vendor Compliance - Details.sas",
+  "source_blob_sha": "61aa7b99dca973f454068e50873059d558ac0d5e",
+  "source_commit": "a571b5a0b65212c7ad68231e338205d56064cc8f",
+  "notes": "Vendor spend and smart-order details (grouped SQL + PROC REPORT). Warehouse tables stubbed with mock rows; date range set in autoexec; script unchanged."
+}

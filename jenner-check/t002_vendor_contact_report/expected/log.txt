@@ -1,0 +1,142 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          options validvarname=any; /* the script uses name literals such as "Contact ID"n */
+NOTE: Option VALIDVARNAME changed to ANY.
+3
+4          /* stand-in for the warehouse library the script reads (d_dw) */
+5          libname d_dw ".";
+NOTE: Library D_DW assigned path=..
+6
+7          data d_dw.company_requestors;
+8            length first_name last_name position_description main_phone email_address salesrep_user_name company_name $24
+9                   fax_line direct_line website cell_phone alt_phone alt_fax pager emergency_phone $16
+10                  active cc_active vendor_ind $1;
+11           input requestor_id company_id company_name $ first_name $ last_name $ position_description $ main_phone $ email_address $
+12                 salesrep_user_name $ active $ cc_active $ vendor_ind $;
+13           datalines;
+19         ;
+20         run;
+NOTE: DATA D_DW.COMPANY_REQUESTORS
+
+NOTE: Variable fax_line is uninitialized.
+NOTE: Variable direct_line is uninitialized.
+NOTE: Variable website is uninitialized.
+NOTE: Variable cell_phone is uninitialized.
+NOTE: Variable alt_phone is uninitialized.
+NOTE: Variable alt_fax is uninitialized.
+NOTE: Variable pager is uninitialized.
+NOTE: Variable emergency_phone is uninitialized.
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set D_DW.COMPANY_REQUESTORS has 5 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+21
+22         data d_dw.vendors;
+23           length relationship_manager $20 smart_order_enabled smart_label_enabled $1;
+24           input company_id relationship_manager_id relationship_manager $ smart_order_enabled $ smart_label_enabled $;
+25           datalines;
+29         ;
+30         run;
+NOTE: DATA D_DW.VENDORS
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.VENDORS has 3 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         data d_dw.requestors;
+33           length requestor_name $24;
+34           input requestor_id requestor_name $;
+35           datalines;
+41         ;
+42         run;
+NOTE: DATA D_DW.REQUESTORS
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set D_DW.REQUESTORS has 5 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+43
+44         data d_dw.vendor_auto_order;
+45           length settings $12;
+46           input vendor_id ship_priority_id settings $;
+47           datalines;
+54         ;
+55         run;
+NOTE: DATA D_DW.VENDOR_AUTO_ORDER
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set D_DW.VENDOR_AUTO_ORDER has 6 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         proc sql;
+58         create table tmptechnicians as
+59         select
+60         cr.requestor_id as "Contact ID"n
+61         , cr.company_id as "Company ID"n
+62         , cr.company_name as "Company Name"n
+63         , v.relationship_manager_id as "Relationship Manager ID"n
+64         , v.relationship_manager as "Relationship Manager"n
+65         , r.requestor_name as "Name"n
+66         , cr.first_name as "First Name"n
+67         , cr.last_name as "Last Name"n
+68         , v.SMART_ORDER_ENABLED
+69         , v.SMART_LABEL_ENABLED
+70         , cr.position_description as "Position"n
+71         , cr.main_phone as "Phone"n
+72         , cr.email_address as "Email Address"n
+73         , cr.salesrep_user_name as "Sale Rep"n
+74         , cr.Fax_Line
+75         , cr.Direct_Line
+76         , cr.Website
+77         , cr.Cell_Phone
+78         , cr.Alt_Phone
+79         , cr.Alt_Fax
+80         , cr.Pager
+81         , cr.Emergency_Phone
+82         ,ao1.settings as NexT_AM_transmission
+83         ,ao2.settings as NexT_day_transmission
+84         ,ao3.settings as second_day_transmission
+85         ,ao4.settings as ground_transmission
+86         ,ao5.settings as other_transmission
+87         from d_dw.company_requestors cr
+88         /* left join d_dw.companies c on c.company_id = cr.company_id
+89          -- adds a join to vendors to pull relationship manager fields
+90             and removes join to companies table since it's not needed */
+91         left join d_dw.vendors v on v.company_id = cr.company_id
+92         left join d_dw.requestors r on r.requestor_id = cr.requestor_id
+93         left join d_dw.vendor_auto_order ao1 on ao1.vendor_id = cr.company_id and ao1.ship_priority_id = 1
+94         left join d_dw.vendor_auto_order ao2 on ao2.vendor_id = cr.company_id and ao2.ship_priority_id = 2
+95         left join d_dw.vendor_auto_order ao3 on ao3.vendor_id = cr.company_id and ao3.ship_priority_id = 3
+96         left join d_dw.vendor_auto_order ao4 on ao4.vendor_id = cr.company_id and ao4.ship_priority_id = 4
+97         left join d_dw.vendor_auto_order ao5 on ao5.vendor_id = cr.company_id and ao5.ship_priority_id = 5
+98         where
+99          cr.active= "Y"
+100        and cr.cc_active= "Y"
+101        and cr.vendor_ind = "Y"
+102        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMPTECHNICIANS created, with 3 rows and 27 columns.
+NOTE: PROC SQL statement used.
+103
+104
+105        proc print data=work.tmptechnicians noobs;
+106        run;
+NOTE: PROC PRINT data=WORK.TMPTECHNICIANS
+
+NOTE: PROC PRINT completed: 3 observations printed, 27 variables
+
+NOTE: There were 3 observations read from the data set WORK.TMPTECHNICIANS.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

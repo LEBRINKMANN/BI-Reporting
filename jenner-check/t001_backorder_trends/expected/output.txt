@@ -1,0 +1,23 @@
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     1
+
+                                                Relations
+                                                      hip
+                                                  Manager                         Month End
+               Vendor ID  Vendor Name                  ID  Relationship Manager        Date  Part Number
+                     100  Acme_Medical                 11  Dana_Reyes            12/31/2021  PN100
+                     100  Acme_Medical                 11  Dana_Reyes            12/31/2021  PN500
+                     100  Acme_Medical                 11  Dana_Reyes            01/31/2022  PN200
+                     200  Birch_Supply                 12  Sam_Okoye             01/31/2022  PN300
+                     200  Birch_Supply                 12  Sam_Okoye             02/28/2022  PN300
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     2
+
+
+
+
+                            Part Description                     Backorders         Requests
+                            Probe_Cover                                   1                2
+                            Cuff_Large                                    1                1
+                            Cable_Assy                                    1                1
+                            Battery_Pack                                  0                1
+                            Battery_Pack                                  1                1

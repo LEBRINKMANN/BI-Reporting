@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T04:43:21.511950Z",
+  "_captured_run_id": "r_b76dc1a8899d47d189026735aa5c02f1",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.VENDOR_DETAILS created, with 6 rows and 18 columns.",
+    "NOTE: There were 6 observations read from the data set WORK.VENDOR_DETAILS."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

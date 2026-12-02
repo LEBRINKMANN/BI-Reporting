@@ -1,0 +1,206 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* the script's date range comes from commented-out %let lines; set them here */
+4          %let date_min=01dec2021;
+5          %let date_max=31dec2021;
+6
+7          /* stand-in for the warehouse library the script reads (d_dw) */
+8          libname d_dw ".";
+NOTE: Library D_DW assigned path=..
+9
+10         data d_dw.rorm_all;
+11           input line_item_id vendor_id customer_id orders revenue margin transaction_date :date9.;
+12           format transaction_date date9.;
+13           datalines;
+22         ;
+23         run;
+NOTE: DATA D_DW.RORM_ALL
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.RORM_ALL has 8 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+24
+25         data d_dw.vendors;
+26           length company_name relationship_manager $20;
+27           input company_id company_name $ relationship_manager_id relationship_manager $;
+28           datalines;
+32         ;
+33         run;
+NOTE: DATA D_DW.VENDORS
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.VENDORS has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+34
+35         data d_dw.line_item_details;
+36           length line_item_description $30;
+37           input line_item_id line_item_description $ contract_pro_id smart_order_conf smart_order_po smart_price_presented;
+38           datalines;
+47         ;
+48         run;
+NOTE: DATA D_DW.LINE_ITEM_DETAILS
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.LINE_ITEM_DETAILS has 8 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         data d_dw.shipping_info;
+51           length shipping_method $12;
+52           input line_item_id shipping_method $;
+53           datalines;
+61         ;
+62         run;
+NOTE: DATA D_DW.SHIPPING_INFO
+
+NOTE: Processing inline DATALINES (7 lines)
+
+NOTE: The data set D_DW.SHIPPING_INFO has 7 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+63
+64         data d_dw.tracking_numbers;
+65           input line_item_id shipment_leg_id;
+66           datalines;
+72         ;
+73         run;
+NOTE: DATA D_DW.TRACKING_NUMBERS
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set D_DW.TRACKING_NUMBERS has 5 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+74
+75         data d_dw.customers;
+76           length company_name lvl1_company_name $24;
+77           input company_id company_name $ lvl1_company_id lvl1_company_name $;
+78           datalines;
+82         ;
+83         run;
+NOTE: DATA D_DW.CUSTOMERS
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.CUSTOMERS has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+84
+85         /*  *Set HTTP headers ;
+86
+87         **The Data Null needs to be set up before the %STPBEGIN, via Management Console;
+88
+89         data _null_;
+90           rc = stpsrv_header('Content-type','application/vnd.ms-excel');
+91           rc = stpsrv_header('Content-disposition','attachment; filename=VendorComplianceDetails.xls');
+92         run;
+93
+94
+95         style={htmlstyle="vnd.ms-excel.numberformat:@"}  **html style allows for text numbers in excel;
+96         */
+97
+98         *%let date_min = 01may2013;
+99         *%let date_max = 21may2013;
+100
+101        /*
+102        data _NULL_ ;
+103        CALL SYMPUT('v_research', "'"|| TRIM(LEFT(PUT(INTNX('MONTH',"&date_min"d,0, 's'),mmddyyd10.))) ||"'") ;
+104        CALL SYMPUT('v_research_e', "'"|| TRIM(LEFT(PUT(INTNX('MONTH',"&date_max"d,0, 's'),mmddyyd10.))) ||"'") ;
+105        run;
+106        */
+107
+108
+109        proc sql;
+110        create table vendor_details as
+111        select
+112        q.vendor_id
+113        , v.company_name as Vendor
+114        , q.line_item_id
+115        , c.company_id as Site_Id
+116        , c.company_name as Site_Name
+117        , c.lvl1_company_id as Parent_Id
+118        , c.lvl1_company_name as Parent_Name
+119        , v.relationship_manager_id as Relationship_Manager_Id
+120        , v.relationship_manager as Relationship_Manager
+121        , lid.line_item_description
+122        , ship.shipping_method
+123
+124        , sum(revenue)-sum(margin) as Spend format= dollar15.2
+125        , sum(revenue) as Revenue format= dollar15.2
+126        , sum(margin) as Margin format= dollar15.2
+127        , sum(orders) as Orders format= comma6.
+128        , sum(case when lid.smart_order_conf = 1 and lid.smart_order_PO = 1 and lid.smart_price_presented = 1
+129        			then orders else 0 end) as Smart_Order_Total
+130        , sum(case when lid.smart_order_conf = 1 then orders else 0 end) as Smart_Conf_Total
+131        , sum(case when lid.smart_order_PO = 1 then orders else 0 end) as Smart_PO_Total
+132
+133        from d_Dw.RORM_ALL q
+134        left join d_dw.vendors v on v.company_id = q.vendor_id
+135        inner join d_dw.line_item_details lid on lid.line_item_id = q.line_item_id and lid.contract_pro_id is null
+136        left join d_dw.shipping_info ship on ship.line_item_id = q.line_item_id
+137        left join d_dw.tracking_numbers t on t.line_item_id = q.line_item_id and t.shipment_leg_id  =1
+138        left join d_dw.customers c on c.company_id = q.customer_id
+139        where q.transaction_date between "&date_min"d and "&date_max"d and q.vendor_id ne 0 and q.orders=1
+140        group by
+141        q.vendor_id
+142        , v.company_name
+143        , q.line_item_id
+144        , c.company_id
+145        , c.company_name
+146        , c.lvl1_company_id
+147        , c.lvl1_company_name
+148        , v.relationship_manager_id
+149        , v.relationship_manager
+150        , lid.line_item_description
+151        , ship.shipping_method
+152        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.VENDOR_DETAILS created, with 6 rows and 18 columns.
+NOTE: PROC SQL statement used.
+153
+154        proc report data=work.vendor_details;
+155        columns vendor_id Vendor line_item_id Site_Id Site_Name Parent_Id Parent_Name relationship_manager_id relationship_manager
+156        line_item_description shipping_method Spend Revenue Margin
+157        Orders Smart_Order_Total Smart_Conf_Total Smart_PO_Total;
+158
+159        define vendor_id / "Vendor ID";
+160        define Vendor / "Vendor Name";
+161
+162        define line_item_id / "Line Item ID";
+163        define Site_Id / "Site ID";
+164        define Site_Name / "Site Name";
+165        define Parent_Id / "Parent ID";
+166        define Parent_Name / "Parent Name";
+167        define Relationship_Manager_Id / "Relationship Manager ID";
+168        define Relationship_Manager / "Relationship Manager";
+169        define line_item_description / "Line Item Description";
+170        define shipping_method / "Shipping Method";
+171        define Spend / "Spend";
+172        define Revenue / "Revenue";
+173        define Margin / "Margin";
+174        define Orders / "Orders";
+175        define Smart_Order_Total / "Smart Order Count";
+176        define Smart_Conf_Total / "Smart Confirmed Count";
+177        define Smart_PO_Total / "Smart PO Total";
+178
+179        quit;
+NOTE: PROC REPORT data=WORK.VENDOR_DETAILS
+
+
+NOTE: There were 6 observations read from the data set WORK.VENDOR_DETAILS.
+NOTE: PROC REPORT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

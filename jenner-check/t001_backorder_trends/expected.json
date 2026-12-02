@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-02T04:43:18.819616Z",
+  "_captured_run_id": "r_48afa3f758fb4bc78654cd66e6a4ac64",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.BACKORDERS created, with 7 rows and 12 columns.",
+    "NOTE: There were 7 observations read from the data set WORK.BACKORDERS.",
+    "NOTE: Table WORK.VENDOR_SUMMARY created, with 2 rows and 7 columns.",
+    "NOTE: Table WORK.VENDOR_SUMMARY_TRENDS created, with 5 rows and 9 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

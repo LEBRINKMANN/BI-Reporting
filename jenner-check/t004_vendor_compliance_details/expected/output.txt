@@ -1,0 +1,38 @@
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     1
+
+
+
+                                       Line Item
+      Vendor ID  Vendor Name                  ID    Site ID  Site Name                 Parent ID  Parent Name
+            100  Acme_Medical                  1        900  Northside_Clinic               9000  Northside_Health
+            100  Acme_Medical                  2        900  Northside_Clinic               9000  Northside_Health
+            100  Acme_Medical                  3        901  Eastside_Clinic                9000  Northside_Health
+            200  Birch_Supply                  4        901  Eastside_Clinic                9000  Northside_Health
+            200  Birch_Supply                  5        902  Harbor_Hospital                9100  Harbor_Group
+            300  Cobalt_Parts                  6        902  Harbor_Hospital                9100  Harbor_Group
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     2
+
+    Relations
+          hip
+      Manager                                                        Shipping
+           ID  Relationship Manager  Line Item Description           Method                  Spend          Revenue
+           11  Dana_Reyes            Probe_Cover                     GROUND                $190.00          $250.00
+           11  Dana_Reyes            Probe_Cover                     NEXT_DAY               $90.25          $120.50
+           11  Dana_Reyes            Cable_Assy                      GROUND                 $68.00           $80.00
+           12  Sam_Okoye             Battery_Pack                    SECOND_DAY            $315.00          $410.00
+           12  Sam_Okoye             Battery_Pack                    GROUND                 $60.00           $75.00
+           11  Dana_Reyes            Filter_Kit                      NEXT_DAY               $28.00           $33.00
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     3
+
+
+                                                             Smart      Smart
+                                                             Order  Confirmed   Smart PO
+                                         Margin  Orders      Count      Count      Total
+                                         $60.00       1          1          1          1
+                                         $30.25       1          0          1          0
+                                         $12.00       1          0          0          0
+                                         $95.00       1          1          1          1
+                                         $15.00       1          0          1          1
+                                          $5.00       1          0          0          1

@@ -1,0 +1,42 @@
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     1
+
+                             item_       company_                                   Num_Of_
+                             number         id       company_name    description    Returns
+
+                             V100-AAA       100      Acme_Medical    Probe_Cover       2
+                             V100-BBB       100      Acme_Medical    Cable_Assy        1
+                             V300-DDD       300      Cobalt_Parts    Filter_Kit        1
+
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     2
+
+                                                                                     Num_Of_
+                            item_       company_                                     Rules_
+                            number         id       company_name    description     Involved
+
+                            V100-AAA       100      Acme_Medical    Probe_Cover         2
+                            V200-CCC       200      Birch_Supply    Battery_Pack        1
+                            V300-DDD       300      Cobalt_Parts    Filter_Kit          1
+
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     3
+
+                                                                                     Num_of_
+                            item_       company_                                     Lists_
+                            number         id       company_name    description     Involved
+
+                            V100-AAA       100      Acme_Medical    Probe_Cover         2
+                            V200-CCC       200      Birch_Supply    Battery_Pack        1
+                            V300-DDD       300      Cobalt_Parts    Filter_Kit          1
+
+
+                                                   The Jenner System             04:43 Wednesday, December 2, 2026     4
+
+                                                                                     Num_of_
+                            item_       company_                                     Lists_
+                            number         id       company_name    description     Involved
+
+                            V100-AAA       100      Acme_Medical    Probe_Cover         1
+                            V200-CCC       200      Birch_Supply    Battery_Pack        1
+                            V300-DDD       300      Cobalt_Parts    Filter_Kit          1
+
