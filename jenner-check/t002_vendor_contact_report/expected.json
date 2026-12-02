@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T04:43:20.186695Z",
+  "_captured_run_id": "r_9de606e48ee74d528b93eadb4863baf0",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.TMPTECHNICIANS created, with 3 rows and 27 columns.",
+    "NOTE: There were 3 observations read from the data set WORK.TMPTECHNICIANS."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

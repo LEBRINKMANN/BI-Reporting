@@ -1,0 +1,207 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* the script's date range comes from commented-out %let lines; set them here */
+4          %let start_date=01dec2021;
+5          %let end_date=28feb2022;
+6
+7          /* stand-in for the warehouse library the script reads (d_dw) */
+8          libname d_dw ".";
+NOTE: Library D_DW assigned path=..
+9
+10         data d_dw.rorm_all;
+11           input line_item_id vendor_id requests;
+12           datalines;
+21         ;
+22         run;
+NOTE: DATA D_DW.RORM_ALL
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.RORM_ALL has 8 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23
+24         data d_dw.line_item_details;
+25           length line_item_description $30 replacement_part_number_stripped requested_part_number_stripped $12;
+26           input line_item_id ever_backordered line_item_status_id line_item_description $ replacement_part_number_stripped $ requested_part_number_stripped $;
+27           datalines;
+36         ;
+37         run;
+NOTE: DATA D_DW.LINE_ITEM_DETAILS
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.LINE_ITEM_DETAILS has 8 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38
+39         data d_dw.line_item_status_summary;
+40           input line_item_id first_ordered_timestamp :datetime20.;
+41           format first_ordered_timestamp datetime20.;
+42           datalines;
+51         ;
+52         run;
+NOTE: DATA D_DW.LINE_ITEM_STATUS_SUMMARY
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.LINE_ITEM_STATUS_SUMMARY has 8 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53
+54         data d_dw.vendors;
+55           length company_name relationship_manager $20;
+56           input company_id company_name $ relationship_manager_id relationship_manager $;
+57           datalines;
+61         ;
+62         run;
+NOTE: DATA D_DW.VENDORS
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set D_DW.VENDORS has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+63
+64         data d_dw.calendar;
+65           input date_key :datetime20. month_end :datetime20.;
+66           format date_key month_end datetime20.;
+67           datalines;
+76         ;
+77         run;
+NOTE: DATA D_DW.CALENDAR
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set D_DW.CALENDAR has 8 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+78
+79         /*
+80         data _null_;
+81           rc = stpsrv_header('Content-type','application/vnd.ms-excel');
+82           rc = stpsrv_header('Content-disposition','attachment; filename=Backorder_Trends.xls');
+83         run;
+84         */
+85         *%let start_date=01dec2016;
+86         *%let end_date=30nov2017;
+87
+88         *Gather Backorder Data;
+89         proc sql;
+90         create table backorders as
+91         select
+92         q.line_item_id
+93         , ls.FIRST_ORDERED_TIMESTAMP
+94         , datepart(ls.FIRST_ORDERED_TIMESTAMP) as Ordered_Date format=mmddyys10.
+95         , datepart(cal.month_end) as month_end format=mmddyys10.
+96         , q.requests
+97         , lid.EVER_BACKORDERED
+98         , lid.line_item_description as Description
+99         , v.company_id as Vendor_ID
+100        , v.company_name as Vendor_Name
+101        , v.Relationship_Manager_ID
+102        , v.Relationship_Manager
+103        , coalesce(lid.replacement_part_number_stripped,lid.requested_part_number_stripped) as Clean_Part
+104
+105        from d_dw.RORM_ALL q
+106        inner join d_dw.line_item_details lid on lid.line_item_id = q.line_item_id
+107        inner join d_dw.line_item_status_summary ls on ls.line_item_id = q.line_item_id
+108        left join d_dw.vendors v on v.company_id = q.vendor_id
+109        left join d_dw.calendar cal on datepart(cal.date_key) = datepart(ls.FIRST_ORDERED_TIMESTAMP)
+110        where datepart(ls.FIRST_ORDERED_TIMESTAMP) between "&start_date"d and "&end_date"d
+111        	and q.requests=1
+112        	and ls.FIRST_ORDERED_TIMESTAMP is not null
+113        	and lid.line_item_status_id ne 5
+114        order by vendor_id, clean_part, ordered_date
+115        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.BACKORDERS created, with 7 rows and 12 columns.
+NOTE: PROC SQL statement used.
+116
+117        data work.best_description;
+118        set work.backorders;
+119        keep vendor_id Clean_Part Description;
+120        by Vendor_ID Clean_Part;
+121        if first.clean_part=1;
+122        run;
+NOTE: DATA WORK.BEST_DESCRIPTION
+
+
+NOTE: There were 7 observations read from the data set WORK.BACKORDERS.
+NOTE: The data set WORK.BEST_DESCRIPTION has 5 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+123
+124
+125        *Vendor Summary;
+126        proc sql;
+127        create table Vendor_Summary as
+128        select
+129        vendor_id
+130        , Vendor_Name
+131        , Relationship_Manager_ID
+132        , Relationship_Manager
+133        , sum(ever_backordered) as Backorders format=comma15.
+134        , sum(requests) as Requests format=comma15.
+135        , sum(ever_backordered)/sum(requests) as Backorder_Percent format=percent8.1
+136        from work.backorders
+137        group by 1,2,3,4
+138        having Backorders>0
+139        order by 5 desc
+140        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.VENDOR_SUMMARY created, with 2 rows and 7 columns.
+NOTE: PROC SQL statement used.
+141
+142        *Vendor Part Summary Trend;
+143        proc sql;
+144        create table Vendor_Summary_Trends as
+145        select
+146        b.vendor_id
+147        , b.Vendor_Name
+148        , b.Relationship_Manager_ID
+149        , b.Relationship_Manager
+150        , b.month_end
+151        , b.clean_part
+152        , e.description
+153        , sum(b.ever_backordered) as Backorders format=comma15.
+154        , sum(b.requests) as Requests format=comma15.
+155        from work.backorders b
+156        inner join work.vendor_summary v on v.vendor_id = b.vendor_id /*Only Vendors with Backorders*/
+157        left join work.best_description e on e.vendor_id = b.vendor_id and e.clean_part=b.clean_part
+158        group by 1,2,3,4,5,6,7
+159        ;quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.VENDOR_SUMMARY_TRENDS created, with 5 rows and 9 columns.
+NOTE: PROC SQL statement used.
+160
+161
+162        proc report data=work.vendor_summary_trends;
+163        columns vendor_id Vendor_Name Relationship_Manager_ID Relationship_Manager month_end clean_part description Backorders Requests ;
+164        define vendor_id / display 'Vendor ID';
+165        define Vendor_Name / display 'Vendor Name';
+166        define Relationship_Manager_ID / display 'Relationship Manager ID';
+167        define Relationship_Manager / display 'Relationship Manager';
+168        define month_end / display 'Month End Date';
+169        define clean_part / display 'Part Number'  style={htmlstyle="vnd.ms-excel.numberformat:@"};
+170        define description / display 'Part Description';
+171        define Backorders / display 'Backorders';
+172        define Requests / display 'Requests';
+173        run;
+NOTE: PROC REPORT data=WORK.VENDOR_SUMMARY_TRENDS
+
+
+NOTE: There were 5 observations read from the data set WORK.VENDOR_SUMMARY_TRENDS.
+NOTE: PROC REPORT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

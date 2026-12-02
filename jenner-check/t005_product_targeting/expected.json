@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-02T04:43:23.083351Z",
+  "_captured_run_id": "r_e80d8a984969477084c9b59f7f57d7a1",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.ITEM_RETURNS created, with 3 rows and 5 columns.",
+    "NOTE: Table WORK.FORMULARY_RULES created, with 3 rows and 5 columns.",
+    "NOTE: Table WORK.CUSTOMER_LISTS created, with 3 rows and 5 columns.",
+    "NOTE: Table WORK.PRICING_RULES created, with 3 rows and 5 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
